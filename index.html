@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NILEKS – Import, Eksport & Tregti me Shumicë</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #F0D78C;
+    --gold-dark: #8A6B2A;
+    --dark: #1A1208;
+    --dark2: #2C1F08;
+    --cream: #FAF6EE;
+    --text: #2C1F08;
+    --text2: #6B5B3E;
+    --white: #FFFFFF;
+    --radius: 12px;
+    --radius-lg: 20px;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(26,18,8,0.95);
+    backdrop-filter: blur(10px);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 5%; height: 68px;
+    border-bottom: 1px solid rgba(201,168,76,0.3);
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem; color: var(--gold);
+    letter-spacing: 1px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .nav-logo span { font-size: 1.8rem; }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    color: rgba(255,255,255,0.8);
+    text-decoration: none; font-size: 0.9rem; font-weight: 500;
+    letter-spacing: 0.5px;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-cta {
+    background: var(--gold); color: var(--dark);
+    padding: 8px 20px; border-radius: 50px;
+    text-decoration: none; font-weight: 600; font-size: 0.85rem;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .nav-cta:hover { background: var(--gold-light); transform: translateY(-1px); }
+  .hamburger {
+    display: none; flex-direction: column; gap: 5px;
+    cursor: pointer; padding: 5px;
+  }
+  .hamburger span {
+    display: block; width: 24px; height: 2px;
+    background: var(--gold); border-radius: 2px;
+    transition: all 0.3s;
+  }
+  .mobile-menu {
+    display: none; position: fixed; top: 68px; left: 0; right: 0;
+    background: rgba(26,18,8,0.98); z-index: 99;
+    padding: 1.5rem 5%;
+    flex-direction: column; gap: 1.2rem;
+    border-bottom: 1px solid rgba(201,168,76,0.3);
+  }
+  .mobile-menu a {
+    color: rgba(255,255,255,0.85); text-decoration: none;
+    font-size: 1rem; font-weight: 500; padding: 0.5rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+  }
+  .mobile-menu.open { display: flex; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    background:
+      linear-gradient(160deg, rgba(26,18,8,0.82) 0%, rgba(26,18,8,0.55) 60%, rgba(26,18,8,0.75) 100%),
+      url('https://images.unsplash.com/photo-1578575437130-527eed3abbec?w=1600&q=80') center/cover no-repeat;
+    display: flex; align-items: center;
+    padding: 120px 5% 80px;
+  }
+  .hero-content { max-width: 660px; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(201,168,76,0.2);
+    border: 1px solid rgba(201,168,76,0.5);
+    color: var(--gold-light);
+    font-size: 0.78rem; font-weight: 600; letter-spacing: 2px;
+    text-transform: uppercase; padding: 6px 16px;
+    border-radius: 50px; margin-bottom: 1.5rem;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    color: var(--white); line-height: 1.15;
+    margin-bottom: 1.2rem;
+  }
+  .hero h1 em { color: var(--gold); font-style: normal; }
+  .hero p {
+    color: rgba(255,255,255,0.75);
+    font-size: 1.05rem; line-height: 1.75;
+    max-width: 540px; margin-bottom: 2rem;
+    font-weight: 300;
+  }
+  .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--gold); color: var(--dark);
+    padding: 14px 32px; border-radius: 50px;
+    font-weight: 700; font-size: 0.95rem;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+    transition: all 0.25s; border: none; cursor: pointer;
+  }
+  .btn-primary:hover { background: var(--gold-light); transform: translateY(-2px); }
+  .btn-secondary {
+    background: transparent; color: var(--white);
+    padding: 13px 32px; border-radius: 50px;
+    font-weight: 500; font-size: 0.95rem;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid rgba(255,255,255,0.4);
+    transition: all 0.25s;
+  }
+  .btn-secondary:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* STATS BAR */
+  .stats-bar {
+    background: var(--dark);
+    padding: 1.5rem 5%;
+    display: flex; justify-content: center; gap: 3rem; flex-wrap: wrap;
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem; color: var(--gold); font-weight: 700;
+    display: block;
+  }
+  .stat-label { color: rgba(255,255,255,0.55); font-size: 0.78rem; letter-spacing: 1px; text-transform: uppercase; }
+
+  /* SECTION STYLES */
+  section { padding: 90px 5%; }
+  .section-tag {
+    display: inline-block;
+    background: rgba(201,168,76,0.12);
+    color: var(--gold-dark); font-size: 0.75rem;
+    font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+    padding: 5px 14px; border-radius: 50px;
+    border: 1px solid rgba(201,168,76,0.3);
+    margin-bottom: 0.8rem;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.7rem, 3.5vw, 2.6rem);
+    line-height: 1.25; margin-bottom: 1rem;
+  }
+  .section-sub {
+    color: var(--text2); font-size: 1rem; line-height: 1.7;
+    max-width: 580px; font-weight: 300;
+  }
+  .section-header { text-align: center; margin-bottom: 3.5rem; }
+  .section-header .section-sub { margin: 0 auto; }
+
+  /* ABOUT */
+  .about-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 4rem; align-items: center;
+    max-width: 1200px; margin: 0 auto;
+  }
+  .about-img {
+    border-radius: var(--radius-lg); overflow: hidden;
+    aspect-ratio: 4/3; position: relative;
+  }
+  .about-img img { width: 100%; height: 100%; object-fit: cover; }
+  .about-img::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, transparent 60%, rgba(201,168,76,0.2));
+    border-radius: var(--radius-lg);
+  }
+  .about-text .section-sub { max-width: 100%; }
+  .about-features { margin-top: 2rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .about-feat {
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .feat-icon {
+    width: 36px; height: 36px; background: rgba(201,168,76,0.15);
+    border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; flex-shrink: 0;
+    border: 1px solid rgba(201,168,76,0.25);
+  }
+  .feat-text { font-size: 0.88rem; color: var(--text2); line-height: 1.5; font-weight: 400; }
+  .feat-text strong { color: var(--text); display: block; margin-bottom: 2px; font-weight: 600; }
+
+  /* SERVICES */
+  .services-bg { background: var(--dark); }
+  .services-bg .section-title { color: var(--white); }
+  .services-bg .section-sub { color: rgba(255,255,255,0.55); }
+  .services-bg .section-tag { color: var(--gold); border-color: rgba(201,168,76,0.4); background: rgba(201,168,76,0.1); }
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem; max-width: 1200px; margin: 0 auto;
+  }
+  .service-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: var(--radius-lg); padding: 2rem;
+    transition: all 0.3s; cursor: default;
+  }
+  .service-card:hover {
+    background: rgba(201,168,76,0.08);
+    border-color: rgba(201,168,76,0.5);
+    transform: translateY(-4px);
+  }
+  .service-icon {
+    width: 54px; height: 54px;
+    background: rgba(201,168,76,0.15);
+    border-radius: 14px; display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; margin-bottom: 1.2rem;
+    border: 1px solid rgba(201,168,76,0.3);
+  }
+  .service-card h3 {
+    font-size: 1.05rem; color: var(--white);
+    margin-bottom: 0.6rem; font-weight: 600;
+  }
+  .service-card p { font-size: 0.88rem; color: rgba(255,255,255,0.5); line-height: 1.65; font-weight: 300; }
+
+  /* GALLERY */
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: auto;
+    gap: 1rem; max-width: 1200px; margin: 0 auto;
+  }
+  .gallery-item {
+    border-radius: var(--radius); overflow: hidden;
+    position: relative; cursor: pointer;
+  }
+  .gallery-item:first-child { grid-column: span 2; }
+  .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; display: block; }
+  .gallery-item:hover img { transform: scale(1.05); }
+  .gallery-item .overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(26,18,8,0.7) 0%, transparent 50%);
+    display: flex; align-items: flex-end; padding: 1.2rem;
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .gallery-item:hover .overlay { opacity: 1; }
+  .overlay-text { color: var(--white); font-size: 0.85rem; font-weight: 500; }
+
+  /* WHY US */
+  .why-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 2rem; max-width: 1100px; margin: 0 auto;
+  }
+  .why-card { text-align: center; padding: 2rem 1.5rem; }
+  .why-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem; color: var(--gold); opacity: 0.3;
+    line-height: 1; margin-bottom: 0.5rem;
+  }
+  .why-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; }
+  .why-card p { font-size: 0.85rem; color: var(--text2); line-height: 1.6; }
+
+  /* CTA */
+  .cta-section {
+    background: linear-gradient(135deg, var(--dark) 0%, var(--dark2) 100%);
+    text-align: center; padding: 100px 5%;
+    position: relative; overflow: hidden;
+  }
+  .cta-section::before {
+    content: '';
+    position: absolute; top: -80px; left: 50%; transform: translateX(-50%);
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(201,168,76,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .cta-section h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    color: var(--white); margin-bottom: 1rem;
+  }
+  .cta-section p { color: rgba(255,255,255,0.55); max-width: 500px; margin: 0 auto 2.5rem; font-size: 1rem; font-weight: 300; line-height: 1.7; }
+  .cta-btns { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+
+  /* WHATSAPP FLOAT */
+  .whatsapp-float {
+    position: fixed; bottom: 28px; right: 28px; z-index: 999;
+    width: 60px; height: 60px; border-radius: 50%;
+    background: #25D366;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 20px rgba(37,211,102,0.45);
+    text-decoration: none;
+    transition: transform 0.3s, box-shadow 0.3s;
+    animation: pulse 2.5s infinite;
+  }
+  .whatsapp-float:hover { transform: scale(1.12); box-shadow: 0 6px 28px rgba(37,211,102,0.6); }
+  .whatsapp-float svg { width: 30px; height: 30px; fill: white; }
+  .wa-tooltip {
+    position: absolute; right: 72px; top: 50%; transform: translateY(-50%);
+    background: var(--dark); color: white;
+    font-size: 0.8rem; font-weight: 500;
+    padding: 6px 14px; border-radius: 8px; white-space: nowrap;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .whatsapp-float:hover .wa-tooltip { opacity: 1; }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 4px 20px rgba(37,211,102,0.45); }
+    50% { box-shadow: 0 4px 32px rgba(37,211,102,0.7); }
+  }
+
+  /* CONTACT */
+  .contact-grid {
+    display: grid; grid-template-columns: 1fr 1.2fr;
+    gap: 4rem; max-width: 1100px; margin: 0 auto;
+    align-items: start;
+  }
+  .contact-info h3 { font-size: 1.3rem; font-weight: 600; margin-bottom: 0.5rem; }
+  .contact-info p { color: var(--text2); font-size: 0.92rem; line-height: 1.7; margin-bottom: 2rem; }
+  .contact-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    margin-bottom: 1.2rem;
+  }
+  .contact-icon {
+    width: 40px; height: 40px;
+    background: rgba(201,168,76,0.1); border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; flex-shrink: 0;
+    border: 1px solid rgba(201,168,76,0.25);
+  }
+  .contact-label { font-size: 0.75rem; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; }
+  .contact-val { font-size: 0.95rem; font-weight: 500; color: var(--text); }
+  .contact-form { background: var(--white); border-radius: var(--radius-lg); padding: 2.5rem; box-shadow: 0 4px 40px rgba(26,18,8,0.08); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .form-group { margin-bottom: 1.2rem; }
+  .form-group label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--text2); margin-bottom: 6px; letter-spacing: 0.5px; }
+  .form-group input, .form-group textarea, .form-group select {
+    width: 100%; padding: 12px 16px;
+    border: 1px solid #E8E0D0; border-radius: 10px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.92rem;
+    color: var(--text); background: var(--cream);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+  .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(201,168,76,0.15);
+    background: white;
+  }
+  .form-group textarea { resize: vertical; min-height: 110px; }
+  .form-submit { width: 100%; }
+
+  /* FOOTER */
+  footer {
+    background: var(--dark); color: rgba(255,255,255,0.5);
+    padding: 3rem 5% 2rem;
+  }
+  .footer-grid {
+    display: grid; grid-template-columns: 1.5fr 1fr 1fr;
+    gap: 3rem; margin-bottom: 2.5rem;
+  }
+  .footer-brand .nav-logo { margin-bottom: 1rem; }
+  .footer-brand p { font-size: 0.85rem; line-height: 1.7; }
+  .footer-col h4 { color: var(--gold); font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 1rem; font-weight: 600; }
+  .footer-col ul { list-style: none; }
+  .footer-col ul li { margin-bottom: 0.6rem; }
+  .footer-col ul li a { color: rgba(255,255,255,0.5); text-decoration: none; font-size: 0.85rem; transition: color 0.2s; }
+  .footer-col ul li a:hover { color: var(--gold); }
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding-top: 1.5rem;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.78rem; flex-wrap: wrap; gap: 0.5rem;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .nav-links, .nav-cta { display: none; }
+    .hamburger { display: flex; }
+    .about-grid, .contact-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+    .gallery-grid { grid-template-columns: 1fr 1fr; }
+    .gallery-item:first-child { grid-column: span 2; }
+    .footer-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .form-row { grid-template-columns: 1fr; }
+    .stats-bar { gap: 1.5rem; }
+    .about-features { grid-template-columns: 1fr; }
+    section { padding: 70px 5%; }
+    .gallery-grid { grid-template-columns: 1fr; }
+    .gallery-item:first-child { grid-column: span 1; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <span>◈</span> NILEKS
+  </div>
+  <ul class="nav-links">
+    <li><a href="#about">Rreth Nesh</a></li>
+    <li><a href="#services">Shërbimet</a></li>
+    <li><a href="#gallery">Produktet</a></li>
+    <li><a href="#contact">Kontakt</a></li>
+  </ul>
+  <a href="https://wa.me/355XXXXXXXXX" class="nav-cta" target="_blank">📞 Na Kontaktoni</a>
+  <div class="hamburger" onclick="toggleMenu()" id="ham">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#about" onclick="toggleMenu()">Rreth Nesh</a>
+  <a href="#services" onclick="toggleMenu()">Shërbimet</a>
+  <a href="#gallery" onclick="toggleMenu()">Produktet</a>
+  <a href="#contact" onclick="toggleMenu()">Kontakt</a>
+  <a href="https://wa.me/355XXXXXXXXX" target="_blank" style="color: #25D366 !important; border-bottom: none !important;">💬 WhatsApp</a>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">Import · Eksport · Tregti</div>
+    <h1>Partneri Juaj i <em>Besuar</em> në Tregti</h1>
+    <p>Import-eksport dhe tregtim mallrash me shumicë dhe pakicë. Konfeksione, tekstile, mobilje, elektronikë, kozmetikë, bizhuteri dhe shumë më tepër — gjithçka nën një çati.</p>
+    <div class="hero-btns">
+      <a href="#services" class="btn-primary">Shiko Shërbimet →</a>
+      <a href="#contact" class="btn-secondary">Na Kontaktoni</a>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat">
+    <span class="stat-num">10+</span>
+    <span class="stat-label">Vite Eksperiencë</span>
+  </div>
+  <div class="stat">
+    <span class="stat-num">500+</span>
+    <span class="stat-label">Klientë të Kënaqur</span>
+  </div>
+  <div class="stat">
+    <span class="stat-num">20+</span>
+    <span class="stat-label">Kategori Produktesh</span>
+  </div>
+  <div class="stat">
+    <span class="stat-num">3</span>
+    <span class="stat-label">Markete Aktive</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-img">
+      <img src="https://images.unsplash.com/photo-1553413077-190dd305871c?w=800&q=80" alt="Magazinë mallrash">
+    </div>
+    <div class="about-text">
+      <div class="section-tag">Kush Jemi</div>
+      <h2 class="section-title">Kompani me Traditë në Tregtinë Shqiptare</h2>
+      <p class="section-sub">NILEKS është një shoqëri tregtare e specializuar në import-eksport dhe shpërndarje të mallrave të ndryshëm. Operojmë me shumicë dhe pakicë, duke ofruar zgjidhje të plota tregtare për bizneset dhe konsumatorët.</p>
+      <div class="about-features">
+        <div class="about-feat">
+          <div class="feat-icon">🌍</div>
+          <div class="feat-text"><strong>Import & Eksport</strong>Lidhje direkte me furnitorë ndërkombëtarë për çmime konkuruese</div>
+        </div>
+        <div class="about-feat">
+          <div class="feat-icon">🏪</div>
+          <div class="feat-text"><strong>Markete Tregtare</strong>Hapje dhe menaxhim marketesh sipas objektit të shoqërisë</div>
+        </div>
+        <div class="about-feat">
+          <div class="feat-icon">📦</div>
+          <div class="feat-text"><strong>Shumicë & Pakicë</strong>Shërbim fleksibël për çdo sasi sipas nevojave tuaja</div>
+        </div>
+        <div class="about-feat">
+          <div class="feat-icon">🤝</div>
+          <div class="feat-text"><strong>Partneritet Afatgjatë</strong>Ndërtojmë marrëdhënie solide me klientët tanë</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services" class="services-bg">
+  <div class="section-header">
+    <div class="section-tag">Çfarë Ofrojmë</div>
+    <h2 class="section-title" style="color:white;">Shërbime të Plota Tregtare</h2>
+    <p class="section-sub">Nga importi deri te shitja me pakicë — çdo nevojë tregtare e mbuluar</p>
+  </div>
+  <div class="services-grid">
+    <div class="service-card">
+      <div class="service-icon">👗</div>
+      <h3>Konfeksione & Tekstile</h3>
+      <p>Veshje, metrazhe dhe tekstile të reja dhe të përdorura, importuar drejtpërdrejt. Shumicë me çmime konkuruese për biznese.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🪑</div>
+      <h3>Mobilje & Orendinë</h3>
+      <p>Tregtim me shumicë dhe pakicë mobiliesh të ndryshme, të reja dhe të përdorura, për çdo ambient dhe buxhet.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">📱</div>
+      <h3>Elektronikë Industriale</h3>
+      <p>Artikuj elektronikë dhe industrial të çdo lloji. Produkte cilësore me origjinë nga tregjet botërore.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">💄</div>
+      <h3>Kozmetikë & Bizhuteri</h3>
+      <p>Koleksione të pasura kozmetike dhe bizhuterish për tregtarë me pakicë dhe shumicë me çmime të favorshme.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🌐</div>
+      <h3>Import & Eksport</h3>
+      <p>Shërbim i plotë import-eksport mallrash të kategorive të ndryshme. Procedura doganore dhe logjistikë e integruar.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🏬</div>
+      <h3>Hapje Marketi</h3>
+      <p>Mbështesim hapjen e marketeve tregtare sipas objektit të shoqërisë, duke siguruar stok dhe çmime konkuruese.</p>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="section-header">
+    <div class="section-tag">Produktet Tona</div>
+    <h2 class="section-title">Gama e Gjerë e Mallrave</h2>
+    <p class="section-sub">Nga tekstilet deri te mobiljet — ofrojmë varietete për çdo nevojë tregtare</p>
+  </div>
+  <div class="gallery-grid">
+    <div class="gallery-item" style="aspect-ratio:16/9;">
+      <img src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=900&q=80" alt="Konfeksione dhe tekstile">
+      <div class="overlay"><span class="overlay-text">Konfeksione & Tekstile</span></div>
+    </div>
+    <div class="gallery-item" style="aspect-ratio:4/5;">
+      <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=600&q=80" alt="Mobilje">
+      <div class="overlay"><span class="overlay-text">Mobilje</span></div>
+    </div>
+    <div class="gallery-item" style="aspect-ratio:4/5;">
+      <img src="https://images.unsplash.com/photo-1583394293214-8a41f05e3e21?w=600&q=80" alt="Kozmetikë">
+      <div class="overlay"><span class="overlay-text">Kozmetikë</span></div>
+    </div>
+    <div class="gallery-item" style="aspect-ratio:4/3;">
+      <img src="https://images.unsplash.com/photo-1526434426615-1abe81efcb0b?w=700&q=80" alt="Elektronikë">
+      <div class="overlay"><span class="overlay-text">Elektronikë</span></div>
+    </div>
+    <div class="gallery-item" style="aspect-ratio:4/3;">
+      <img src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=700&q=80" alt="Bizhuteri">
+      <div class="overlay"><span class="overlay-text">Bizhuteri</span></div>
+    </div>
+    <div class="gallery-item" style="aspect-ratio:4/3;">
+      <img src="https://images.unsplash.com/photo-1459411552884-841db9b3cc2a?w=700&q=80" alt="Magazinë import">
+      <div class="overlay"><span class="overlay-text">Magazinë & Logjistikë</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section style="background: white;">
+  <div class="section-header">
+    <div class="section-tag">Pse Ne</div>
+    <h2 class="section-title">Avantazhet Tona</h2>
+    <p class="section-sub">Çfarë na dallon nga të tjerët dhe pse klientët zgjedhin NILEKS</p>
+  </div>
+  <div class="why-grid">
+    <div class="why-card">
+      <div class="why-num">01</div>
+      <h3>Çmime Konkuruese</h3>
+      <p>Import direkt dhe zinxhir i shkurtër furnizimi për çmimin më të mirë të tregut.</p>
+    </div>
+    <div class="why-card">
+      <div class="why-num">02</div>
+      <h3>Varietete të Mëdha</h3>
+      <p>Mbi 20 kategori produktesh nën një çati — ekonomizoni kohë dhe burime.</p>
+    </div>
+    <div class="why-card">
+      <div class="why-num">03</div>
+      <h3>Shumicë & Pakicë</h3>
+      <p>Fleksibilitet total — shërbejim biznese të mëdha dhe klientë individualë.</p>
+    </div>
+    <div class="why-card">
+      <div class="why-num">04</div>
+      <h3>Partnerë të Besuar</h3>
+      <p>Mbi 10 vite partneritet me furnitorë ndërkombëtarë të certifikuar.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="section-tag" style="color: var(--gold-light); border-color: rgba(201,168,76,0.4); background: rgba(201,168,76,0.1);">Bashkëpunojmë</div>
+  <h2>Gati të Filloni Bashkëpunimin?</h2>
+  <p>Kontaktoni sot për çmime shumice, disponibilitet stoku ose informacion mbi importin e mallrave tuaja.</p>
+  <div class="cta-btns">
+    <a href="https://wa.me/355XXXXXXXXX" class="btn-primary" target="_blank">💬 WhatsApp Tani</a>
+    <a href="#contact" class="btn-secondary">Dërgo Mesazh</a>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-grid">
+    <div class="contact-info">
+      <div class="section-tag">Kontakt</div>
+      <h3>Na Gjeni Lehtë</h3>
+      <p>Jemi gati t'u përgjigjemi çdo pyetje mbi produktet, çmimet dhe disponibilitetin e mallrave.</p>
+      <div class="contact-item">
+        <div class="contact-icon">📍</div>
+        <div>
+          <div class="contact-label">Adresa</div>
+          <div class="contact-val">Tiranë, Shqipëri</div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">📞</div>
+        <div>
+          <div class="contact-label">Telefon / WhatsApp</div>
+          <div class="contact-val">+355 XX XXX XXXX</div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">📧</div>
+        <div>
+          <div class="contact-label">Email</div>
+          <div class="contact-val">info@nileks.al</div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">🕐</div>
+        <div>
+          <div class="contact-label">Orari</div>
+          <div class="contact-val">E Hënë – E Shtunë: 08:00 – 18:00</div>
+        </div>
+      </div>
+    </div>
+    <div class="contact-form">
+      <h3 style="font-size:1.2rem; font-weight:600; margin-bottom:1.5rem;">Dërgoni një Mesazh</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Emri Juaj</label>
+          <input type="text" placeholder="Emri dhe mbiemri">
+        </div>
+        <div class="form-group">
+          <label>Telefon / WhatsApp</label>
+          <input type="tel" placeholder="+355 ...">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" placeholder="email@juaj.com">
+      </div>
+      <div class="form-group">
+        <label>Kategoria e Produktit</label>
+        <select>
+          <option value="">Zgjidhni kategorinë...</option>
+          <option>Konfeksione & Tekstile</option>
+          <option>Tekstile të Përdorura</option>
+          <option>Mobilje & Orendinë</option>
+          <option>Elektronikë Industriale</option>
+          <option>Kozmetikë</option>
+          <option>Bizhuteri</option>
+          <option>Import / Eksport</option>
+          <option>Tjetër</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Mesazhi</label>
+        <textarea placeholder="Shkruani kërkesën ose pyetjen tuaj..."></textarea>
+      </div>
+      <button type="button" class="btn-primary form-submit" onclick="submitForm()">
+        Dërgo Mesazhin →
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="nav-logo" style="margin-bottom:1rem;">◈ NILEKS</div>
+      <p>Kompani tregtare e specializuar në import-eksport dhe shpërndarje mallrash me shumicë e pakicë. Besnik ndaj cilësisë dhe partneritetit.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Shërbimet</h4>
+      <ul>
+        <li><a href="#services">Konfeksione & Tekstile</a></li>
+        <li><a href="#services">Mobilje</a></li>
+        <li><a href="#services">Elektronikë</a></li>
+        <li><a href="#services">Kozmetikë & Bizhuteri</a></li>
+        <li><a href="#services">Import & Eksport</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Kontakt</h4>
+      <ul>
+        <li><a href="#">Tiranë, Shqipëri</a></li>
+        <li><a href="tel:+355XXXXXXXXX">+355 XX XXX XXXX</a></li>
+        <li><a href="mailto:info@nileks.al">info@nileks.al</a></li>
+        <li><a href="https://wa.me/355XXXXXXXXX" target="_blank">WhatsApp</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 NILEKS. Të gjitha të drejtat të rezervuara.</span>
+    <span>Realizuar me ❤ në Shqipëri</span>
+  </div>
+</footer>
+
+<!-- WHATSAPP FLOAT BUTTON -->
+<a href="https://wa.me/355XXXXXXXXX" class="whatsapp-float" target="_blank" rel="noopener">
+  <span class="wa-tooltip">Na shkruani në WhatsApp</span>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+  </svg>
+</a>
+
+<script>
+  function toggleMenu() {
+    var m = document.getElementById('mobileMenu');
+    m.classList.toggle('open');
+  }
+  function submitForm() {
+    alert('Faleminderit! Do t\'ju kontaktojmë sa më shpejt.');
+  }
+  // Smooth scroll offset for fixed nav
+  document.querySelectorAll('a[href^="#"]').forEach(function(a) {
+    a.addEventListener('click', function(e) {
+      var target = document.querySelector(this.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        window.scrollTo({ top: target.offsetTop - 75, behavior: 'smooth' });
+      }
+    });
+  });
+</script>
+</body>
+</html>
